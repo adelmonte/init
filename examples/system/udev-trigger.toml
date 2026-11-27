@@ -1,0 +1,14 @@
+description = "Set up the devices that are already plugged in"
+# Disks first, and wait only for those (fsck and mount need their names);
+# then everything else, without waiting. Slow hardware (devices that load
+# firmware can take seconds) finishes in the background: see udev-settle.
+type = "oneshot"
+run = ["sh", "-c", '''
+udevadm trigger --type=devices --subsystem-match=block --action=add
+udevadm settle --timeout=30
+udevadm trigger --attr-match=dev --subsystem-nomatch=block --action=add
+udevadm trigger --subsystem-match=net --action=add
+udevadm trigger --type=subsystems --action=add
+udevadm trigger --type=devices --subsystem-nomatch=block --action=add
+''']
+needs = ["udevd"]

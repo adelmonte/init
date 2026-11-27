@@ -1,0 +1,13 @@
+description = "Your own startup and shutdown scripts (/etc/rc.local, /etc/local.d)"
+type = "oneshot"
+run = ["sh", "-c", '''
+for f in /etc/local.d/*.start; do [ -x "$f" ] && "$f"; done
+[ -x /etc/rc.local ] && /etc/rc.local
+true
+''']
+stop = ["sh", "-c", '''
+for f in /etc/local.d/*.stop; do [ -x "$f" ] && "$f"; done
+[ -x /etc/rc.shutdown ] && /etc/rc.shutdown
+true
+''']
+needs = ["early"]

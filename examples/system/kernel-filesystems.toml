@@ -1,0 +1,18 @@
+description = "Extra kernel filesystems and /dev links"
+# init already mounts /proc, /sys, /dev, /dev/pts, /dev/shm, /run and cgroups.
+type = "oneshot"
+run = ["sh", "-c", '''
+m() { mountpoint -q "$3" 2>/dev/null || { mkdir -p "$3"; mount -t "$1" "$2" "$3" -o "$4"; } }
+m debugfs    debugfs    /sys/kernel/debug          nosuid,noexec,nodev
+m configfs   configfs   /sys/kernel/config         nosuid,noexec,nodev
+m pstore     pstore     /sys/fs/pstore             nosuid,noexec,nodev
+m fusectl    fusectl    /sys/fs/fuse/connections   nosuid,noexec,nodev
+m securityfs securityfs /sys/kernel/security       nosuid,noexec,nodev
+[ -d /sys/firmware/efi ] && m efivarfs efivarfs /sys/firmware/efi/efivars ro
+ln -sfn /proc/self/fd /dev/fd
+ln -sf /proc/self/fd/0 /dev/stdin
+ln -sf /proc/self/fd/1 /dev/stdout
+ln -sf /proc/self/fd/2 /dev/stderr
+[ -e /proc/kcore ] && ln -sf /proc/kcore /dev/core
+exit 0
+''']

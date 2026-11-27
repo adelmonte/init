@@ -1,0 +1,4 @@
+description = "Activate LVM volumes"
+type = "oneshot"
+run = "vgchange --sysinit -a ay"
+needs = ["udev-trigger"]

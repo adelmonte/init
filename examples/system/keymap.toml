@@ -1,0 +1,9 @@
+description = "Keyboard layout from /etc/vconsole.conf"
+type = "oneshot"
+run = ["sh", "-c", '''
+[ -r /etc/vconsole.conf ] && . /etc/vconsole.conf
+for a in $(cat /proc/cmdline); do case $a in vconsole.keymap=*) KEYMAP=${a#*=} ;; esac; done
+[ -n "$KEYMAP" ] && loadkeys -q -u "$KEYMAP"
+true
+''']
+needs = ["udev-trigger"]

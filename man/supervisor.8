@@ -1,0 +1,106 @@
+.\" SPDX-License-Identifier: GPL-3.0-or-later
+.TH SUPERVISOR 8 2026-11 init-supervisor "System Administration"
+.SH NAME
+supervisor \- run services in dependency order and keep them running
+.SH SYNOPSIS
+.B supervisor
+.RB [ \-\-system | \-\-user ]
+.RB [ \-\-exit\-with\-parent ]
+.RB [ \-\-exit\-with\-compositor ]
+.SH DESCRIPTION
+.B supervisor
+reads the service files, starts the enabled services and what they need in
+dependency order, restarts them when they crash, and stops them in reverse
+order when it gets SIGTERM. It is controlled with
+.BR svctrl (1).
+.PP
+There is one for the system, started by
+.BR init\-supervisor (8),
+and optionally one per user, started at login.
+.PP
+Each service gets its own cgroup when the kernel allows it (always for the
+system supervisor; for a user only if the user's cgroup is delegated). That
+way stopping a service stops everything it started, memory use can be shown,
+and limits like
+.B memory\-max
+work. Without cgroups it falls back to process groups.
+.PP
+If a supervisor dies, the next one stops what the old one left running
+before starting anything, so nothing runs twice.
+.PP
+Output from services goes to syslog by default; the last 200 lines of each
+are kept in memory for
+.BR "svctrl logs" .
+.SH OPTIONS
+.TP
+.B \-\-system
+Run the system's services (the default for root).
+.TP
+.B \-\-user
+Run the calling user's services (the default for others).
+.TP
+.B \-\-exit\-with\-parent
+Stop all services and exit when the parent process exits. Start the user
+supervisor this way from a compositor's autostart, so it ends with the
+session and services inherit WAYLAND_DISPLAY and the session bus:
+.RS
+.PP
+.nf
+exec\-once = supervisor \-\-user \-\-exit\-with\-parent    # Hyprland
+exec supervisor \-\-user \-\-exit\-with\-parent           # sway
+.fi
+.RE
+.TP
+.B \-\-exit\-with\-compositor
+Stop all services and exit when the Wayland compositor named by
+WAYLAND_DISPLAY exits. For compositors that don't stay the parent of what
+they start, such as niri:
+.RS
+.PP
+.nf
+spawn\-at\-startup "supervisor" "\-\-user" "\-\-exit\-with\-compositor"
+.fi
+.RE
+.SH NOTES
+Console output never blocks the supervisor, even with the console paused
+(Ctrl\-S). The exception is a boot logger such as
+.BR bootlogd (8)
+between it and the console: if the logger stops reading, the supervisor
+waits for it.
+.SH SIGNALS
+.TP
+.BR SIGTERM ", " SIGINT
+Stop every service in order, then exit.
+.SH FILES
+.TP
+.I /etc/supervisor/
+Your system service files, and override folders
+.RI ( name .d/).
+.TP
+.I /usr/lib/supervisor/
+Packaged system service files.
+.TP
+.I /etc/supervisor/enabled/
+Services started at boot (one empty file each).
+.TP
+.I /etc/supervisor/system.toml
+System-wide settings, see
+.BR supervisor\-system (5).
+.TP
+.I ~/.config/supervisor/
+A user's service files;
+.I /etc/supervisor/user/
+and
+.I /usr/lib/supervisor/user/
+are searched after it.
+.TP
+.I /var/log/supervisor/
+Logs of services with
+.BR "log = \(dqfile\(dq" ;
+.I ~/.local/state/supervisor/
+for users.
+.SH SEE ALSO
+.BR svctrl (1),
+.BR supervisor\-service (5),
+.BR supervisor\-system (5),
+.BR init\-supervisor (8)

@@ -1,0 +1,3 @@
+description = "Early boot: hostname and folders"
+type = "oneshot"
+run = "sh -c 'hostname vmtest && ip link set lo up && mkdir -p /var/log /var/www && echo hi > /var/www/index.html'"

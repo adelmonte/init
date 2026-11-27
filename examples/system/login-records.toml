@@ -1,0 +1,10 @@
+description = "Boot and shutdown records for who, last and uptime tools"
+type = "oneshot"
+run = ["sh", "-c", '''
+[ -e /var/log/btmp ] || install -m0600 -o root -g utmp /dev/null /var/log/btmp
+rm -f /etc/nologin /forcefsck /forcequotacheck /fastboot
+exec svctrl login-records boot
+''']
+stop = "svctrl login-records shutdown"
+needs = ["filesystems"]
+after = ["tmpfiles"]

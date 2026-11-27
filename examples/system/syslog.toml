@@ -1,0 +1,6 @@
+description = "System log"
+# syslog-ng shown here; for socklog or rsyslog change `run`.
+run = "syslog-ng -F"
+needs = ["early"]
+ready = "file:/dev/log"
+log = "console"

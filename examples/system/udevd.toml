@@ -1,0 +1,12 @@
+description = "Device manager"
+# Finds whichever udev daemon is installed: eudev/Artix udevd in PATH, or
+# systemd-udevd from systemd's standalone udev.
+run = ["sh", "-c", '''
+for d in udevd /usr/lib/udev/udevd /usr/lib/systemd/systemd-udevd; do
+  command -v "$d" >/dev/null && exec "$d"
+done
+echo "no udev daemon found"; exit 1
+''']
+needs = ["device-nodes"]
+# Ready once its control socket exists; triggering before that loses events.
+ready = "file:/run/udev/control"

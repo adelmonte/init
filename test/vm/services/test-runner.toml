@@ -1,0 +1,5 @@
+description = "Runs the VM checks"
+type = "oneshot"
+run = "/test.sh"
+wants = ["web", "slow-stop", "stuck", "crasher", "console-check"]
+log = "console"

@@ -1,0 +1,3 @@
+description = "Takes a second to stop"
+run = ["sh", "-c", "trap 'sleep 1; exit 0' TERM; while :; do sleep 0.1; done"]
+needs = ["syslog"]

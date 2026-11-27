@@ -1,0 +1,4 @@
+description = "Network manager"
+run = "NetworkManager -n"
+needs = ["dbus"]
+provides = ["network"]

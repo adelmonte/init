@@ -1,0 +1,3 @@
+description = "PulseAudio compatibility for PipeWire"
+run = "pipewire-pulse"
+needs = ["pipewire"]

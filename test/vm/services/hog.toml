@@ -1,0 +1,4 @@
+description = "Uses too much memory"
+run = ["sh", "-c", "head -c 200000000 /dev/zero | tail"]
+memory-max = "32M"
+restart = "never"

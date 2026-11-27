@@ -1,0 +1,4 @@
+description = "Bring up the loopback network interface"
+type = "oneshot"
+run = "ip link set up dev lo"
+needs = ["udev-trigger"]

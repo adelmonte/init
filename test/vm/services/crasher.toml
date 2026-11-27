@@ -1,0 +1,4 @@
+description = "Always crashes"
+run = "sh -c 'echo crashing; exit 7'"
+restart-delay = 0.2
+restart-limit = 2

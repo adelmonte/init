@@ -1,0 +1,17 @@
+description = "Carry randomness across reboots"
+type = "oneshot"
+run = ["sh", "-c", '''
+# seedrng: from busybox, util-linux-extra or Artix (/usr/lib/dinit/seedrng).
+if [ -x /usr/lib/dinit/seedrng ]; then exec /usr/lib/dinit/seedrng; fi
+command -v seedrng >/dev/null && exec seedrng
+f=/var/lib/random-seed
+[ -f $f ] && cat $f > /dev/urandom
+mkdir -p /var/lib && dd if=/dev/urandom of=$f bs=512 count=1 2>/dev/null && chmod 600 $f
+''']
+stop = ["sh", "-c", '''
+# seedrng: from busybox, util-linux-extra or Artix (/usr/lib/dinit/seedrng).
+if [ -x /usr/lib/dinit/seedrng ]; then exec /usr/lib/dinit/seedrng; fi
+command -v seedrng >/dev/null && exec seedrng
+dd if=/dev/urandom of=/var/lib/random-seed bs=512 count=1 2>/dev/null
+''']
+needs = ["filesystems"]

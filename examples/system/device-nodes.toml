@@ -1,0 +1,10 @@
+description = "Static device nodes for modules that load on demand"
+type = "oneshot"
+run = ["sh", "-c", '''
+mkdir -p /run/tmpfiles.d
+kmod static-nodes --format=tmpfiles --output=/run/tmpfiles.d/kmod.conf
+if command -v etmpfiles >/dev/null; then etmpfiles --prefix=/dev --create --boot
+else systemd-tmpfiles --prefix=/dev --create --boot; fi
+true
+''']
+needs = ["kernel-filesystems"]

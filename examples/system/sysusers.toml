@@ -1,0 +1,4 @@
+description = "Create system users from sysusers.d"
+type = "oneshot"
+run = ["sh", "-c", "if command -v esysusers >/dev/null; then esysusers; else systemd-sysusers; fi"]
+needs = ["root-rw"]

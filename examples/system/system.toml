@@ -1,0 +1,27 @@
+# Settings for the whole system, read by init and the system supervisor.
+# Everything here is optional; these are the defaults.
+
+# What's printed on the console at boot and shutdown:
+#   "all"       a line for every service that starts or stops, and each
+#               step of shutdown
+#   "problems"  only services that fail or restart
+#   "none"      nothing
+# Left unset, `quiet` on the kernel command line means "problems" and
+# otherwise it's "all". Setting it here makes `quiet` not matter.
+# The kernel command line can override either: supervisor.messages=all
+# messages = "all"
+
+# Seconds services get to stop at shutdown before init stops them itself.
+shutdown-timeout = 180
+
+# Then seconds between asking what's left to stop (SIGTERM) and killing it.
+kill-timeout = 5
+
+# Seconds for each disk step at shutdown (writing data out, unmounting,
+# making / read-only), so a dead network share can't hang power-off.
+disk-timeout = 30
+
+# Seconds; 0 turns it off. Keeps the hardware watchdog (/dev/watchdog, a
+# timer that resets the machine unless it's pinged) going, so a hung system
+# reboots by itself. For servers and boards nobody can walk up to.
+hardware-watchdog = 0

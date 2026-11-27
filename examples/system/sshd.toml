@@ -1,0 +1,7 @@
+description = "OpenSSH server"
+# Host keys are made on first start, like Arch and Artix do.
+run = ["sh", "-c", "ssh-keygen -A && exec /usr/bin/sshd -D"]
+after = ["syslog", "network"]
+# Logged-in sessions run under sshd. Leave them alone when sshd is
+# restarted, so you don't cut off your own connection.
+stop-children = false

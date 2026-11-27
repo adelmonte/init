@@ -1,0 +1,19 @@
+description = "Load modules listed in modules-load.d and on the kernel command line"
+type = "oneshot"
+run = ["sh", "-c", '''
+{
+  sed -nr 's/,/\n/g;s/(.* |^)(rd\.)?modules-load=([^ ]*).*/\3/p' /proc/cmdline
+  seen=""
+  for dir in /etc/modules-load.d /run/modules-load.d /usr/lib/modules-load.d; do
+    for f in "$dir"/*.conf; do
+      [ -f "$f" ] || continue
+      b=${f##*/}
+      case " $seen " in *" $b "*) continue ;; esac
+      seen="$seen $b"
+      grep -v '^[#;]' "$f"
+    done
+  done
+} | tr ',' '\n' | sed '/^\s*$/d' | xargs -r modprobe -ab
+true
+''']
+needs = ["device-nodes"]

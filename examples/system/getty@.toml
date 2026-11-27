@@ -1,0 +1,13 @@
+description = "Login prompt on {arg}"
+# Enable one per console: svctrl enable getty@tty1 getty@tty2
+run = "agetty --noclear {arg} 38400 linux"
+# wants, not needs: a failed boot step should still leave a login prompt.
+wants = ["early"]
+after = ["elogind", "login-records", "rc-local"]
+restart = "always"
+restart-delay = 0.5
+# agetty hangs up the line on SIGHUP, the way it expects to be stopped.
+stop-signal = "HUP"
+log = "none"
+# Mark the login record dead when the session on this terminal ends.
+login-line = "{arg}"

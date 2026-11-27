@@ -1,0 +1,15 @@
+description = "Unlock encrypted disks listed in /etc/crypttab"
+# Not needed for a root filesystem unlocked by the initramfs (booster,
+# mkinitcpio). Uses Debian's crypttab code (the cryptsetup-scripts package
+# on Artix, or the AUR); without it this does nothing. init locks the disks
+# again at shutdown.
+type = "oneshot"
+console = true
+run = ["bash", "-c", '''
+[ -r /etc/crypttab ] && [ -r /usr/lib/cryptsetup/cryptdisks-functions ] || exit 0
+. /usr/lib/cryptsetup/cryptdisks-functions
+INITSTATE=remaining
+do_start
+''']
+needs = ["udev-trigger", "keymap"]
+wants = ["lvm"]

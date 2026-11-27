@@ -1,0 +1,22 @@
+description = "Console font from /etc/vconsole.conf"
+type = "oneshot"
+run = ["sh", "-c", '''
+[ -r /etc/vconsole.conf ] && . /etc/vconsole.conf
+for a in $(cat /proc/cmdline); do
+  case $a in
+    vconsole.font=*) FONT=${a#*=} ;;
+    vconsole.font_map=*) FONT_MAP=${a#*=} ;;
+    vconsole.font_unimap=*) FONT_UNIMAP=${a#*=} ;;
+  esac
+done
+i=1
+while [ $i -le ${TTYS:-6} ]; do
+  t=/dev/tty$i
+  [ -e $t ] || { i=$((i+1)); continue; }
+  [ -n "$FONT" ] && setfont ${FONT_MAP:+-m $FONT_MAP} ${FONT_UNIMAP:+-u $FONT_UNIMAP} "$FONT" -C $t
+  printf '\033%%G' > $t
+  i=$((i+1))
+done
+true
+''']
+needs = ["filesystems", "keymap"]

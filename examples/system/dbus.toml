@@ -1,0 +1,4 @@
+description = "System message bus"
+run = "sh -c 'mkdir -p /run/dbus && dbus-uuidgen --ensure && exec dbus-daemon --system --nofork --nopidfile'"
+needs = ["early"]
+ready = "file:/run/dbus/system_bus_socket"

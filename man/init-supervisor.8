@@ -1,0 +1,93 @@
+.\" SPDX-License-Identifier: GPL-3.0-or-later
+.TH INIT-SUPERVISOR 8 2026-11 init-supervisor "System Administration"
+.SH NAME
+init \- process 1, which starts the supervisor and shuts the system down
+.SH SYNOPSIS
+.B init
+.PP
+.B init 0
+|
+.B init 6
+.SH DESCRIPTION
+This
+.B init
+is meant to be run by the kernel as process 1, with
+.B init=/path/to/init
+on the kernel command line. It is small on purpose: services are run by
+.BR supervisor (8).
+It:
+.IP \(bu 2
+mounts /proc, /sys, /dev, /dev/pts, /dev/shm, /run and the cgroup
+filesystem if they aren't mounted yet;
+.IP \(bu 2
+sets the clock forward if it is behind the time of the last shutdown, or
+behind this release's date: machines without a clock battery start in
+1970, which breaks certificate checks. A network time service corrects it
+from there;
+.IP \(bu 2
+starts the system supervisor, and restarts it if it dies; after 5 deaths in
+a minute it opens a rescue shell on the console instead;
+.IP \(bu 2
+reaps orphaned processes;
+.IP \(bu 2
+on reboot, power off or halt: asks the supervisor to stop every service,
+then stops what is left, turns off swap, unmounts filesystems, closes
+encrypted (LUKS) and LVM volumes, makes / read-only, and reboots or powers
+off. Each disk step has a time limit, so a dead network share can't hang
+it. If init itself was updated while running, the new one is run for these
+last steps.
+.PP
+A bug in init doesn't crash the kernel: init says so and keeps the system
+running, and reboot and power off still work.
+.PP
+Run by hand,
+.B init 0
+powers off and
+.B init 6
+reboots.
+.SH SIGNALS
+.TP
+.B SIGTERM
+Reboot.
+.TP
+.B SIGUSR2
+Power off.
+.TP
+.B SIGUSR1
+Halt.
+.TP
+.B SIGINT
+Ctrl\-Alt\-Del: reboot. Sent again during shutdown: stop waiting for
+services.
+.SH KERNEL COMMAND LINE
+.TP
+.BR rescue ", " single ", " emergency
+Open a shell on the console before starting the supervisor. Exiting it
+continues the boot.
+.TP
+.BI supervisor= path
+Use another supervisor program.
+.TP
+.BI supervisor.messages= level
+.BR all ,
+.B problems
+or
+.BR none ,
+for this boot (see
+.BR supervisor\-system (5)).
+.B quiet
+means
+.B problems
+unless system.toml says otherwise.
+.SH FILES
+.TP
+.I /etc/supervisor/system.toml
+Time limits for shutdown and the hardware watchdog, see
+.BR supervisor\-system (5).
+.TP
+.I /var/lib/init\-supervisor/clock
+The time of the last shutdown.
+.SH SEE ALSO
+.BR supervisor (8),
+.BR svctrl (1),
+.BR supervisor\-system (5)

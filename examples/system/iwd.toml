@@ -1,0 +1,8 @@
+description = "Wi-Fi daemon"
+# Ready once it's on the bus.
+run = "/usr/lib/init-supervisor/dbus-ready net.connman.iwd /usr/lib/iwd/iwd"
+ready = "fd:4"
+needs = ["dbus"]
+# With NetworkManager, iwd is only its Wi-Fi backend. If you use iwd on its
+# own instead, add this so services that need "network" get iwd:
+# provides = ["network"]

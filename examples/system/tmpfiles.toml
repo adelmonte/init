@@ -1,0 +1,10 @@
+description = "Create and clean files from tmpfiles.d"
+type = "oneshot"
+run = ["sh", "-c", '''
+if command -v etmpfiles >/dev/null; then etmpfiles --exclude-prefix=/dev --create --remove --boot
+else systemd-tmpfiles --exclude-prefix=/dev --create --remove --boot; fi
+r=$?
+[ $r = 65 ] || [ $r = 73 ] && exit 0
+exit $r
+''']
+needs = ["filesystems"]

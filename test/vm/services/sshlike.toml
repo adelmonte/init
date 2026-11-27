@@ -1,0 +1,3 @@
+description = "Like sshd: sessions must survive a stop"
+run = ["sh", "-c", "setsid sh -c 'echo $$ > /run/session; exec sleep 1000' & exec sleep 1000"]
+stop-children = false

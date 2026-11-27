@@ -1,0 +1,4 @@
+description = "Prints on the console directly"
+type = "oneshot"
+console = true
+run = ["sh", "-c", "[ -t 0 ] && echo CONSOLE-SERVICE-OK"]

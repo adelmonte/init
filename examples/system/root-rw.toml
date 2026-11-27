@@ -1,0 +1,4 @@
+description = "Make the root filesystem writable"
+type = "oneshot"
+run = "mount -o remount,rw /"
+needs = ["fsck-root"]

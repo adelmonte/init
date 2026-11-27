@@ -1,0 +1,2 @@
+description = "Audio and video server"
+run = "pipewire"

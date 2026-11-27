@@ -1,0 +1,7 @@
+description = "Basic boot: disks mounted, devices, hostname, clock, keymap"
+# No `run`: this pulls in the boot steps under one name. Other services say
+# needs = ["early"] instead of listing them all. Steps under `wants` may fail
+# without stopping the boot.
+needs = ["filesystems", "udev-trigger", "hostname", "loopback", "tmpfiles"]
+wants = ["kernel-modules", "keymap", "console-font", "swap", "hardware-clock", "random-seed",
+         "sysctl", "binfmt", "sysusers", "login-records"]

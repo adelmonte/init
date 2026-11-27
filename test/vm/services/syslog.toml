@@ -1,0 +1,5 @@
+description = "System log (busybox syslogd)"
+run = "syslogd -n -O /var/log/messages"
+needs = ["early"]
+ready = "file:/dev/log"
+log = "console"

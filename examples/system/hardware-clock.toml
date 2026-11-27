@@ -1,0 +1,13 @@
+description = "Set the system time zone from the hardware clock, save the time back at shutdown"
+type = "oneshot"
+run = ["sh", "-c", '''
+[ -r /etc/hwclock.conf ] && . /etc/hwclock.conf
+case $HARDWARECLOCK in localtime) p=--localtime ;; *) p=--utc ;; esac
+hwclock --systz $p --noadjfile
+''']
+stop = ["sh", "-c", '''
+[ -r /etc/hwclock.conf ] && . /etc/hwclock.conf
+case $HARDWARECLOCK in localtime) p=--localtime ;; *) p=--utc ;; esac
+hwclock --systohc $p
+''']
+needs = ["root-rw"]

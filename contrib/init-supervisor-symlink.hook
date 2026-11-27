@@ -1,0 +1,13 @@
+# /usr/bin/init belongs to the distro's base package; point it at this init
+# whenever that package (or this one) is installed or upgraded.
+[Trigger]
+Operation = Install
+Operation = Upgrade
+Type = Package
+Target = base
+Target = init-supervisor-init
+
+[Action]
+Description = Pointing /usr/bin/init at init-supervisor
+When = PostTransaction
+Exec = /bin/ln -sfn ../lib/init-supervisor/init /usr/bin/init

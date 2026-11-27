@@ -1,0 +1,2 @@
+description = "Notifications (github.com/adelmonte/notification-daemon)"
+run = "notification-daemon"

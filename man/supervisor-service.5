@@ -1,0 +1,306 @@
+.\" SPDX-License-Identifier: GPL-3.0-or-later
+.TH SUPERVISOR-SERVICE 5 2026-11 init-supervisor "File Formats"
+.SH NAME
+supervisor\-service \- service files for supervisor
+.SH SYNOPSIS
+.IR /etc/supervisor/ name .toml,
+.IR /usr/lib/supervisor/ name .toml
+.br
+.IR ~/.config/supervisor/ name .toml,
+.IR /etc/supervisor/user/ name .toml,
+.IR /usr/lib/supervisor/user/ name .toml
+.br
+.IR name .d/*.toml
+(overrides)
+.SH DESCRIPTION
+One TOML file per service. A file in /etc wins over a packaged one in
+/usr/lib with the same name. The name
+.B system
+is reserved for
+.BR supervisor\-system (5).
+.PP
+.nf
+.RS
+description = "Audio server"
+run = "/usr/bin/pipewire"
+needs = ["dbus"]
+.RE
+.fi
+.PP
+Every setting is optional. A file with no
+.B run
+is a group: it only starts the services it
+.B needs
+and
+.BR wants ,
+a handy way to start several things by one name.
+.PP
+Mistakes are reported with the line, like
+.IR "line 4: unknown setting `nedds` (did you mean `needs`?)" .
+.BR "svctrl check" (1)
+checks every file.
+.SH WHAT TO RUN
+.TP
+.BI "description = \(dq" text \(dq
+Shown by
+.BR "svctrl list" .
+.TP
+.BI "run = \(dq" "program args" \(dq
+What to run. Split like a shell would (quotes work), but with no shell
+features; for those use
+.IR "sh \-c '...'" .
+Can also be a list:
+.IR "[\(dqprogram\(dq, \(dqarg one\(dq]" .
+A leading ~/ is your home.
+.TP
+.B type = \(dqdaemon\(dq
+Keeps running in the foreground (the default).
+.B \(dqoneshot\(dq
+runs to completion (mounting, setting the hostname).
+.B \(dqforking\(dq
+is an old daemon that puts itself in the background; it needs
+.BR pidfile .
+.TP
+.BI "pidfile = \(dq" path \(dq
+Where a forking daemon writes its pid. The file is removed before each
+start, and the pid in it is only trusted if that process belongs to the
+service.
+.SH DEPENDENCIES
+.TP
+.BI "needs = [\(dq" a \(dq,\ \(dq b \(dq]
+Start these first and wait until they're ready. If one fails or is stopped,
+this one stops too.
+.TP
+.BI "wants = [\(dq" c \(dq]
+Start these first and wait for them, but start anyway if they fail.
+.TP
+.BI "after = [\(dq" d \(dq]
+Don't start these, but if they're starting anyway, wait for them first.
+.TP
+.BI "provides = [\(dq" network \(dq]
+Other names this service answers to. A service that needs
+.I network
+gets this one when there's no service file called
+.IR network .
+If several services provide a name, the enabled one is used; if that's
+unclear, starting fails and says so.
+.SH READINESS
+When dependents may start (daemons only).
+.TP
+.B ready = \(dqstarted\(dq
+As soon as it's running (the default).
+.TP
+.B ready = \(dqnotify\(dq
+When it sends READY=1 to $NOTIFY_SOCKET (the sd_notify protocol). It may
+also send STATUS= (shown by
+.BR "svctrl status" ),
+MAINPID=, RELOADING=1, STOPPING=1, ERRNO=, EXTEND_TIMEOUT_USEC= (more time
+to start or stop) and WATCHDOG=1.
+.TP
+.BI "ready = \(dqfd:" N \(dq
+When it writes anything to file descriptor
+.I N
+(3 to 15). Closing it without writing is a failure.
+For D-Bus daemons that support nothing else (elogind, iwd, bluetoothd),
+run them through
+.B /usr/lib/init\-supervisor/dbus\-ready
+.I "bus-name program"
+with
+.BR "ready = \(dqfd:4\(dq" :
+it writes to fd 4 once the program owns its bus name.
+.TP
+.BI "ready = \(dqfile:" path \(dq
+When the path exists.
+.TP
+.BI "start\-timeout = " 60
+Seconds to wait for ready (0 = forever). Oneshots get 300 by default,
+console services forever.
+.TP
+.BI "watchdog = " 30
+The program must send WATCHDOG=1 at least this often, or it's considered
+hung: it gets SIGABRT (then SIGKILL) and the restart policy applies. It is
+given $WATCHDOG_USEC and $NOTIFY_SOCKET.
+.SH RESTARTING
+.TP
+.B restart = \(dqon\-failure\(dq
+Restart when it crashes or exits with an error (the default for daemons).
+.B \(dqalways\(dq
+also restarts after a clean exit;
+.B \(dqnever\(dq
+doesn't (the default for oneshots).
+.TP
+.BI "restart\-delay = " 1
+Seconds before the first restart. The delay doubles with each crash in a
+row...
+.TP
+.BI "restart\-delay\-max = " 30
+\&...up to this. A run longer than this counts as healthy and resets it.
+.TP
+.BI "restart\-limit = " 5
+Give up after this many restarts within a minute (0 = never give up).
+.TP
+.BI "give\-up\-codes = [" 78 ]
+Exit codes that mean "don't restart me", for programs that exit like that
+when their configuration is broken.
+.SH SOCKETS
+The supervisor can open a service's sockets itself and pass them to the
+program as file descriptors 3, 4, ..., with
+.BR LISTEN_FDS ,
+.B LISTEN_PID
+and
+.B LISTEN_FDNAMES
+set (systemd's socket activation protocol). The program has to support it.
+The sockets stay open across restarts, so clients wait instead of failing,
+and are closed (socket files removed) when the service is stopped.
+Daemons only.
+.TP
+.BI "listen = [\(dq" /run/x.sock \(dq]
+Socket files (stream),
+.B @name
+for an abstract socket, TCP as
+.BR \(dq631\(dq " (every address), " \(dq127.0.0.1:631\(dq " or " \(dq[::1]:631\(dq ,
+and UDP as
+.BR \(dq udp:53 \(dq.
+At most 16. With
+.BR ready " = \(dq" fd:N \(dq,
+N must come after the sockets.
+.TP
+.B on-demand = true
+Don't run the program until the first connection (or datagram) arrives.
+Until then the service is
+.B listening
+and counts as ready for services that need it. When the program exits
+cleanly (for example after being idle), it listens again; a crash restarts
+it as usual, on the next connection.
+.TP
+.BI "listen-mode = \(dq" 0666 \(dq
+Permissions of socket files.
+.TP
+.BI "listen-group = \(dq" name \(dq
+Group of socket files.
+.SH STOPPING AND RELOADING
+.TP
+.BI "stop = \(dq" "program args" \(dq
+Run this to stop it, instead of sending a signal. $MAINPID is set.
+.TP
+.BI "stop\-signal = \(dq" TERM \(dq
+The signal that stops it.
+.TP
+.BI "stop\-timeout = " 10
+Seconds before it is killed for good.
+.TP
+.B stop\-children = true
+Also stop every process it started (the default). With
+.BR false ,
+only the main process is stopped: for sshd, so logged-in sessions survive
+a restart.
+.TP
+.BI "reload\-signal = \(dq" HUP \(dq
+What
+.BI "svctrl reload " name
+sends, to make the program re-read its configuration.
+.SH ENVIRONMENT AND IDENTITY
+.TP
+.BI "user = \(dq" name \(dq
+Run as this user (system services only). HOME, USER, LOGNAME and SHELL are
+set, and its groups.
+.TP
+.BI "group = \(dq" name \(dq
+Run with this group.
+.TP
+.BI "working\-dir = \(dq" path \(dq
+Where it starts (default: the user's home, or /).
+.TP
+.BI "env = { " KEY " = \(dq" value "\(dq }"
+Extra environment variables.
+.TP
+.BI "env\-file = \(dq" path \(dq
+Read KEY=value lines from a file.
+.SH LIMITS AND PRIORITY
+.TP
+.BI "memory\-max = \(dq" 512M \(dq
+Memory limit for the whole service (K, M, G, T; a plain number is bytes).
+.TP
+.B out\-of\-memory = \(dqstop\(dq
+If the kernel kills one of its processes for lack of memory, stop the rest
+too, so the restart policy restarts it whole (the default).
+.B \(dqcontinue\(dq
+leaves the rest running. Either way
+.B svctrl status
+says
+.IR "(out of memory)" .
+.TP
+.BI "cpu\-weight = " 100
+Its share of the CPU when the CPU is busy, 1 to 10000 (100 is normal).
+.TP
+.BI "max\-processes = " 512
+Process limit for the whole service.
+.TP
+.BI "max\-open\-files = " 4096
+File descriptor limit.
+.TP
+.BI "nice = " 5
+CPU priority, \-20 (highest) to 19 (lowest).
+.PP
+.BR memory\-max ,
+.B cpu\-weight
+and
+.B max\-processes
+use the service's cgroup. Without cgroups only
+.B max\-processes
+works, and then per user.
+.SH CONSOLE AND LOGIN
+.TP
+.B console = true
+Run on the console instead of capturing output, for things that ask
+questions (disk passwords, repair prompts). These run one at a time, and
+status messages wait until they're done.
+.TP
+.BI "login\-line = \(dq" tty1 \(dq
+For gettys: clear the login record of that terminal when the session ends.
+.SH OUTPUT
+.TP
+.B log = \(dqsyslog\(dq
+Send output to the system log (the default).
+.TP
+.B log = \(dqfile\(dq
+Append to /var/log/supervisor/\fIname\fP.log
+(~/.local/state/supervisor/ for users), kept under 10 MB with one old file.
+.TP
+.B log = \(dqconsole\(dq
+Print it on the console.
+.TP
+.B log = \(dqnone\(dq
+Don't send it anywhere.
+.PP
+The last 200 lines are always kept in memory:
+.BR "svctrl logs" .
+.SH TEMPLATES
+A file named
+.I getty@.toml
+serves getty@tty1, getty@tty2 and so on. In it,
+.B {arg}
+is replaced with what comes after the @:
+.PP
+.nf
+.RS
+run = "agetty {arg} 38400 linux"
+.RE
+.fi
+.SH OVERRIDES
+To change a packaged service without copying it, put only the settings to
+change in a file in
+.IR name .d/
+(any file name ending in .toml) in one of the service folders. Each setting
+there replaces the same setting from the main file; lists are replaced
+whole. Files are applied in name order, and one in /etc hides a file with
+the same name in /usr/lib. Templates also read
+.IR base @.d/.
+.B svctrl edit
+creates
+.IR name .d/override.toml
+for you.
+.SH SEE ALSO
+.BR svctrl (1),
+.BR supervisor (8),
+.BR supervisor\-system (5)

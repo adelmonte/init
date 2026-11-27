@@ -1,0 +1,4 @@
+description = "Runs scheduled jobs (cronie)"
+run = "crond -n"
+needs = ["early"]
+wants = ["syslog"]

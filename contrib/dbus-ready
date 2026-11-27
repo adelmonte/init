@@ -1,0 +1,35 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Run a D-Bus daemon and report it ready once its name is on the bus.
+#
+#   run = "/usr/lib/init-supervisor/dbus-ready org.bluez /usr/lib/bluetooth/bluetoothd"
+#   ready = "fd:4"
+#
+# The daemon keeps this process (exec), so the supervisor watches it directly.
+# A detached poller writes to fd 4 when the name has an owner. If it gives up
+# (60s), it exits without writing, fd 4 closes, and the start fails at once.
+# Set DBUS_READY_FD for another fd, DBUS_READY_BUS=session for user services.
+name=$1
+shift
+fd=${DBUS_READY_FD:-4}
+bus=--${DBUS_READY_BUS:-system}
+[ -n "$name" ] && [ $# -gt 0 ] || { echo "usage: dbus-ready <bus name> <program> [args...]" >&2; exit 2; }
+
+(
+    (
+        i=0
+        while [ $i -lt 1200 ]; do
+            if dbus-send "$bus" --print-reply --dest=org.freedesktop.DBus /org/freedesktop/DBus \
+                org.freedesktop.DBus.NameHasOwner "string:$name" 2>/dev/null | grep -q 'boolean true'; then
+                echo ready >&"$fd"
+                exit 0
+            fi
+            sleep 0.05
+            i=$((i + 1))
+        done
+        echo "dbus-ready: $name didn't appear on the bus within 60s" >&2
+        exit 1
+    ) &
+)
+eval "exec $fd>&-"
+exec "$@"

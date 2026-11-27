@@ -1,0 +1,49 @@
+.\" SPDX-License-Identifier: GPL-3.0-or-later
+.TH SUPERVISOR-SYSTEM 5 2026-11 init-supervisor "File Formats"
+.SH NAME
+system.toml \- system-wide settings for init and supervisor
+.SH SYNOPSIS
+.I /etc/supervisor/system.toml
+.SH DESCRIPTION
+Read by
+.BR init\-supervisor (8)
+and the system
+.BR supervisor (8)
+when they start. Every setting is optional. If the file has a mistake, it
+is reported on the console and the defaults are used.
+.TP
+.B messages = \(dqall\(dq
+What's printed on the console at boot and shutdown:
+.B \(dqall\(dq
+(a line for every service that starts or stops, and each step of shutdown),
+.B \(dqproblems\(dq
+(only services that fail or restart, and what shutdown is waiting for) or
+.BR \(dqnone\(dq .
+.B supervisor.messages=
+on the kernel command line overrides it for one boot. A plain
+.B quiet
+there means
+.B \(dqproblems\(dq
+unless this file sets
+.BR messages .
+.TP
+.BI "shutdown\-timeout = " 180
+Seconds services get to stop at shutdown before init stops them itself.
+.TP
+.BI "kill\-timeout = " 5
+Then seconds between asking the rest to stop (SIGTERM) and killing it.
+.TP
+.BI "disk\-timeout = " 30
+Seconds for each disk step at shutdown (writing data out, unmounting,
+making / read-only), so a dead network share can't hang power off.
+.TP
+.BI "hardware\-watchdog = " 0
+Seconds; 0 (the default) turns it off. When set, init keeps
+.I /dev/watchdog
+(a timer in the hardware that resets the machine unless it's pinged)
+pinged. If init or the kernel hangs, the machine reboots by itself. During
+shutdown the timer is set to 10 minutes. For servers and boards nobody can
+walk up to.
+.SH SEE ALSO
+.BR init\-supervisor (8),
+.BR supervisor (8)

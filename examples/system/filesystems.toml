@@ -1,0 +1,16 @@
+description = "Check and mount the filesystems in /etc/fstab"
+type = "oneshot"
+console = true
+run = ["sh", "-c", '''
+if command -v fsck >/dev/null; then
+  # Quiet when every disk is clean; show what fsck said otherwise.
+  out=$(fsck -A -R -T -a -t noopts=_netdev 2>&1)
+  r=$?
+  [ $r -ne 0 ] && printf '%s\n' "$out"
+  [ $((r & 4)) -ne 0 ] && { echo "fsck found errors it could not fix"; exit 1; }
+fi
+mount -a -t nonfs,nonfs4,nosmbfs,nocifs,nocodafs,noncpfs,noshfs,nofuse,nofuseblk,noglusterfs,nodavfs,nofuse.glusterfs -O no_netdev || exit 1
+mountpoint -q /tmp || mount -t tmpfs -o nosuid,nodev tmpfs /tmp
+''']
+needs = ["root-rw"]
+wants = ["crypttab", "lvm"]

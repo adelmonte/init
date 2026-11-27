@@ -1,0 +1,4 @@
+description = "Turn on swap from /etc/fstab"
+type = "oneshot"
+run = "swapon -a"
+needs = ["filesystems"]

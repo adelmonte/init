@@ -1,0 +1,23 @@
+description = "Register binary formats from binfmt.d (Wine, QEMU user mode)"
+type = "oneshot"
+run = ["sh", "-c", '''
+d=/proc/sys/fs/binfmt_misc
+mountpoint -q $d || mount -t binfmt_misc binfmt $d || exit 0
+seen=""
+for dir in /etc/binfmt.d /run/binfmt.d /usr/lib/binfmt.d; do
+  for f in "$dir"/*.conf; do
+    [ -f "$f" ] || continue
+    b=${f##*/}
+    case " $seen " in *" $b "*) continue ;; esac
+    seen="$seen $b"
+    grep -v '^[#;]' "$f" | while IFS= read -r line; do
+      [ -n "$line" ] || continue
+      name=$(echo "$line" | cut -d"${line%"${line#?}"}" -f2)
+      [ -e "$d/$name" ] && echo -1 > "$d/$name"
+      echo "$line" > $d/register
+    done
+  done
+done
+true
+''']
+needs = ["filesystems"]

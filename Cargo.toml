@@ -1,0 +1,36 @@
+[package]
+name = "init"
+version = "0.1.4"
+edition = "2021"
+authors = ["adelmonte"]
+description = "A small Linux init, service supervisor and control tool"
+license = "GPL-3.0-or-later"
+
+[lib]
+name = "common"
+path = "src/lib.rs"
+
+[[bin]]
+name = "init"
+path = "src/bin/init.rs"
+
+[[bin]]
+name = "supervisor"
+path = "src/bin/supervisor/main.rs"
+
+[[bin]]
+name = "svctrl"
+path = "src/bin/svctrl/main.rs"
+
+[dependencies]
+libc = "0.2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+toml = "0.9"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

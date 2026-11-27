@@ -1,0 +1,7 @@
+description = "Wait until every device is set up"
+# The boot doesn't wait for all hardware. Services that need a device that
+# may still be loading (a sound card for alsactl, a backlight, sensors) add:
+#   wants = ["udev-settle"]
+type = "oneshot"
+run = "udevadm settle --timeout=60"
+needs = ["udev-trigger"]

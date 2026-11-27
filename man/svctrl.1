@@ -1,0 +1,140 @@
+.\" SPDX-License-Identifier: GPL-3.0-or-later
+.TH SVCTRL 1 2026-11 init-supervisor "User Commands"
+.SH NAME
+svctrl \- control services
+.SH SYNOPSIS
+.B svctrl
+.RB [ \-\-user | \-\-system ]
+.I command
+.RI [ name ...]
+.SH DESCRIPTION
+.B svctrl
+talks to
+.BR supervisor (8),
+which runs services. As root it talks to the system supervisor; as a normal
+user, to that user's own supervisor.
+.B \-\-system
+and
+.B \-\-user
+pick one explicitly. A normal user can look at system services without
+sudo; changing them needs root.
+.SH COMMANDS
+.SS Looking at services
+.TP
+.BR svctrl " [" list ]
+All services: state, pid, how long, description. As a normal user, the
+system's services and then your own, unless
+.B \-\-system
+or
+.B \-\-user
+picks one.
+.TP
+.BI "status " name ...
+Details, dependencies, override files and the last lines of output.
+.TP
+.BI "logs " name
+Recent output.
+.B \-n
+.I lines
+shows more,
+.B \-f
+keeps following.
+.TP
+.B timeline
+When each service started and how long it took to be ready.
+.SS Changing what runs
+.TP
+.BI "start " name ...
+Start the services, and what they need, and wait until they are ready or
+have failed. On failure, the reason and last output are shown.
+.B \-\-no\-wait
+returns at once.
+.TP
+.BI "stop " name ...
+Stop the services, and the services that need them.
+.TP
+.BI "restart " name ...
+Stop and start again; services that need them are restarted too.
+.TP
+.BI "reload " name ...
+Ask running services to re-read their own configuration, by sending their
+.BR reload\-signal .
+.TP
+.B reload
+With no names: re-read the service files. Running services keep their
+settings until restarted.
+.TP
+.BI "enable " name ...
+Start at boot (system) or login (user).
+.B \-\-now
+starts them too.
+.TP
+.BI "disable " name ...
+Don't start at boot or login.
+.B \-\-now
+stops them too.
+.SS Service files
+.TP
+.BI "edit " name
+Change a service. For a packaged service this creates an override file
+holding only your changes
+.RI ( name .d/override.toml);
+.B \-\-full
+copies the whole file instead. For a new name it creates a file from a
+template. The result is checked when the editor exits
+.RB ( $VISUAL ,
+.BR $EDITOR ,
+nano or vi).
+.TP
+.BI "check " "\fR[\fPname\fR|\fPfile\fR]"
+Look for mistakes in service files (all of them by default) and in
+system.toml, including programs, users and dependencies that don't exist.
+.SS Environment for services
+.TP
+.B env
+Show the variables services get.
+.TP
+.BI "set\-env " KEY = value ...
+Add or change variables, for services started from now on.
+.TP
+.BI "unset\-env " KEY ...
+Remove variables.
+.SS Power
+.TP
+.BR reboot ", " poweroff ", " halt
+Stop all services in order, then reboot, power off or halt. Root only.
+When
+.B svctrl
+is run under one of these names (a link called
+.BR reboot ),
+it does that.
+.SS Used by service files
+.TP
+.B login\-records boot\fR|\fPshutdown
+Write the records
+.BR who (1)
+and
+.BR last (1)
+read.
+.SH EXIT STATUS
+0 when everything asked for worked, 1 otherwise.
+.SH ENVIRONMENT
+.TP
+.B NO_COLOR
+No colors.
+.TP
+.BR VISUAL ", " EDITOR
+The editor for
+.BR edit .
+.SH FILES
+.TP
+.I /run/supervisor.sock
+The system supervisor's control socket.
+.TP
+.I $XDG_RUNTIME_DIR/supervisor.sock
+A user supervisor's control socket.
+.SH SEE ALSO
+.BR supervisor (8),
+.BR supervisor\-service (5),
+.BR supervisor\-system (5),
+.BR init\-supervisor (8)
