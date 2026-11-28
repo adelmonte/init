@@ -710,7 +710,7 @@ fn close_mapped_devices() {
 }
 
 /// Where the time is saved at shutdown, for `clock_forward`.
-const CLOCK_FILE: &str = "/var/lib/init-supervisor/clock";
+const CLOCK_FILE: &str = "/var/lib/init-sv/clock";
 
 /// The clock is never set earlier than this (this release's date).
 const CLOCK_FLOOR: i64 = 1_795_737_600;
@@ -735,7 +735,7 @@ fn save_clock() {
     if now < CLOCK_FLOOR {
         return;
     }
-    let _ = std::fs::create_dir_all("/var/lib/init-supervisor");
+    let _ = std::fs::create_dir_all("/var/lib/init-sv");
     let _ = std::fs::write(CLOCK_FILE, format!("{now}\n"));
 }
 

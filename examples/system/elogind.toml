@@ -1,5 +1,5 @@
 description = "Login, seat and power manager"
 # Ready once it's on the bus (getty waits for elogind, so logins get a session).
-run = "/usr/lib/init-supervisor/dbus-ready org.freedesktop.login1 /usr/lib/elogind/elogind"
+run = "/usr/lib/init-sv/dbus-ready org.freedesktop.login1 /usr/lib/elogind/elogind"
 ready = "fd:4"
 needs = ["dbus"]

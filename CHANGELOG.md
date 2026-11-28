@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.1.5
+
+Renamed to init-sv (github.com/adelmonte/init-sv). Nothing else changed.
+
+- Packages: `init-sv` and `init-sv-init`; they replace `init-supervisor` and
+  `init-supervisor-init`.
+- `init` and `dbus-ready` are now in `/usr/lib/init-sv/`: update `init=` on
+  the kernel command line and any `dbus-ready` paths in your service files.
+- The saved clock moved to `/var/lib/init-sv/clock`.
+
 ## 0.1.4
 
 First release.

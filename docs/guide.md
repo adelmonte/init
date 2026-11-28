@@ -6,15 +6,15 @@ step 5.
 ## 1. Install
 
 ```
-git clone https://github.com/adelmonte/init && cd init
+git clone https://github.com/adelmonte/init-sv && cd init-sv
 cargo build --release
 sudo ./install.sh
 ```
 
-`init` and `dbus-ready` go to `/usr/lib/init-supervisor/`; `supervisor` and
+`init` and `dbus-ready` go to `/usr/lib/init-sv/`; `supervisor` and
 `svctrl` to `/usr/local/bin` (`PREFIX=/usr` for `/usr/bin`). Requires
 cargo. Arch-based systems can use `packaging/PKGBUILD` instead (install the
-`init-supervisor` package only for now).
+`init-sv` package only for now).
 
 ## 2. Services
 
@@ -47,7 +47,7 @@ needs = ["early", "dbus"]
 ```
 
 - `run` must stay in the foreground.
-- D-Bus daemons that others depend on: `run = "/usr/lib/init-supervisor/dbus-ready <bus name> <program>"` with `ready = "fd:4"` (see `elogind.toml`).
+- D-Bus daemons that others depend on: `run = "/usr/lib/init-sv/dbus-ready <bus name> <program>"` with `ready = "fd:4"` (see `elogind.toml`).
 - Needs late hardware (sound, backlight, sensors): `wants = ["udev-settle"]`.
 - Change a template instance without copying it: `getty@tty1.d/override.toml`.
 - Every setting: `svctrl help service-file`. systemd mapping: end of this page.
@@ -63,7 +63,7 @@ Enable `early`, your services, and at least one getty.
 
 ## 4. Test boot
 
-Boot once with `init=/usr/lib/init-supervisor/init` on the kernel command
+Boot once with `init=/usr/lib/init-sv/init` on the kernel command
 line (edit it at your boot menu; with no menu, make a second boot entry
 and use `efibootmgr --bootnext`). Your normal boot is unchanged.
 
@@ -78,7 +78,7 @@ prompt: boot with `rescue` added for a shell before any service starts.
 
 ## 5. Make it permanent
 
-1. Put `init=/usr/lib/init-supervisor/init` in your bootloader's saved
+1. Put `init=/usr/lib/init-sv/init` in your bootloader's saved
    config.
 2. Point the power commands at svctrl. They belong to your old init, so
    note the owning package first (to restore them later), and expect a
@@ -93,7 +93,7 @@ prompt: boot with `rescue` added for a shell before any service starts.
 Your old init stays installed, unused. Remove it with your package
 manager if you want; what that takes is distro-specific.
 
-**Arch-based (Artix):** `packaging/PKGBUILD` builds `init-supervisor-init`,
+**Arch-based (Artix):** `packaging/PKGBUILD` builds `init-sv-init`,
 which does both steps through pacman and replaces the old init's packages.
 Remove the old init's per-service packages first (`*-openrc`, `*-runit`,
 ...), since they depend on it.

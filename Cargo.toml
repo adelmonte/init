@@ -1,6 +1,6 @@
 [package]
-name = "init"
-version = "0.1.4"
+name = "init-sv"
+version = "0.1.5"
 edition = "2021"
 authors = ["adelmonte"]
 description = "A small Linux init, service supervisor and control tool"

@@ -25,8 +25,8 @@ dependencies = [
 ]
 
 [[package]]
-name = "init"
-version = "0.1.4"
+name = "init-sv"
+version = "0.1.5"
 dependencies = [
  "libc",
  "serde",

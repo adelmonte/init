@@ -1,5 +1,5 @@
 .\" SPDX-License-Identifier: GPL-3.0-or-later
-.TH SUPERVISOR 8 2026-11 init-supervisor "System Administration"
+.TH SUPERVISOR 8 2026-11 init-sv "System Administration"
 .SH NAME
 supervisor \- run services in dependency order and keep them running
 .SH SYNOPSIS
@@ -15,7 +15,7 @@ order when it gets SIGTERM. It is controlled with
 .BR svctrl (1).
 .PP
 There is one for the system, started by
-.BR init\-supervisor (8),
+.BR init\-sv (8),
 and optionally one per user, started at login.
 .PP
 Each service gets its own cgroup when the kernel allows it (always for the
@@ -103,4 +103,4 @@ for users.
 .BR svctrl (1),
 .BR supervisor\-service (5),
 .BR supervisor\-system (5),
-.BR init\-supervisor (8)
+.BR init\-sv (8)

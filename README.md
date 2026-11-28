@@ -1,6 +1,6 @@
 <p align="center"><img src="assets/icon.svg" width="128" alt=""></p>
 
-# init
+# init-sv
 
 A small init system for Linux, written in Rust: `init` (process 1), `supervisor` (runs your services) and `svctrl` (controls them).
 
@@ -25,7 +25,7 @@ Know what's running and why it failed, and run daemons only when they're needed.
 
 dinit is the closest alternative, and a good init. Here's what it doesn't do, going by its own documentation:
 
-|                                                    | dinit | adelmonte/init |
+|                                                    | dinit | init-sv        |
 |----------------------------------------------------|-------|----------------|
 | A cgroup for every service, automatically          | no    | yes            |
 | Memory limit for a whole service                   | no    | yes            |
@@ -45,7 +45,7 @@ Of these, the only one besides systemd that does all three:
 | runit              | no                 | no                  | no               |
 | s6 + s6-rc         | no                 | no                  | inetd-style only |
 | dinit              | no                 | no                  | no               |
-| **adelmonte/init** | yes                | yes                 | yes              |
+| **init-sv**        | yes                | yes                 | yes              |
 
 ### Design decisions
 
@@ -56,7 +56,7 @@ Of these, the only one besides systemd that does all three:
 ## Installing
 
 ```
-git clone https://github.com/adelmonte/init && cd init
+git clone https://github.com/adelmonte/init-sv && cd init-sv
 cargo build --release
 sudo ./install.sh
 ```
@@ -128,7 +128,7 @@ cargo test
 test/vm/run.sh path/to/vmlinuz     # boots it as PID 1 in QEMU
 ```
 
-The man pages (`supervisor`, `svctrl`, `supervisor-service`, `supervisor-system`, `init-supervisor`) cover everything in detail.
+The man pages (`supervisor`, `svctrl`, `supervisor-service`, `supervisor-system`, `init-sv`) cover everything in detail.
 
 ## License
 

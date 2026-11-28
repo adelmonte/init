@@ -4,7 +4,7 @@
 #
 #   ./install.sh                  supervisor and svctrl to /usr/local/bin;
 #                                 init and dbus-ready always go to
-#                                 /usr/lib/init-supervisor/
+#                                 /usr/lib/init-sv/
 #   PREFIX=/usr ./install.sh      install to /usr/bin
 #   ./install.sh --power-links    also make reboot/poweroff/halt/shutdown in
 #                                 that bin directory point at svctrl
@@ -35,13 +35,13 @@ fi
 bin=$dest$prefix/bin
 install -d "$bin"
 install -m 755 target/release/supervisor target/release/svctrl "$bin/"
-install -Dm755 target/release/init "$dest/usr/lib/init-supervisor/init"
-install -Dm755 contrib/dbus-ready "$dest/usr/lib/init-supervisor/dbus-ready"
+install -Dm755 target/release/init "$dest/usr/lib/init-sv/init"
+install -Dm755 contrib/dbus-ready "$dest/usr/lib/init-sv/dbus-ready"
 install -d "$dest/etc/supervisor/enabled" "$dest/etc/supervisor/user"
 
 share=$dest$prefix/share
 install -Dm644 man/svctrl.1 "$share/man/man1/svctrl.1"
-for page in supervisor.8 init-supervisor.8; do install -Dm644 "man/$page" "$share/man/man8/$page"; done
+for page in supervisor.8 init-sv.8; do install -Dm644 "man/$page" "$share/man/man8/$page"; done
 for page in supervisor-service.5 supervisor-system.5; do install -Dm644 "man/$page" "$share/man/man5/$page"; done
 install -Dm644 contrib/svctrl.bash "$share/bash-completion/completions/svctrl"
 install -Dm644 contrib/svctrl.zsh "$share/zsh/site-functions/_svctrl"

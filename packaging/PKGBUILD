@@ -1,21 +1,21 @@
 # Maintainer: adelmonte
 # Local package for this checkout. Build with: cd packaging && makepkg -s
-# then install with pacman -U: only init-supervisor until it boots the way
+# then install with pacman -U: only init-sv until it boots the way
 # you want (makepkg -i would install both).
 #
 # Two packages:
-#   init-supervisor       init, supervisor and svctrl. Installs beside your
+#   init-sv       init, supervisor and svctrl. Installs beside your
 #                         current init system and doesn't change how the
-#                         machine boots: init goes in /usr/lib/init-supervisor/
+#                         machine boots: init goes in /usr/lib/init-sv/
 #                         and you add a boot entry with
-#                         init=/usr/lib/init-supervisor/init (see README.md).
-#   init-supervisor-init  makes it the system's init: reboot/poweroff/halt/
+#                         init=/usr/lib/init-sv/init (see README.md).
+#   init-sv-init  makes it the system's init: reboot/poweroff/halt/
 #                         shutdown become svctrl, /usr/bin/init points at it,
 #                         and it stands in for the init-specific packages
 #                         (dinit, elogind-dinit...) that Artix's base wants.
-pkgbase=init-supervisor
-pkgname=(init-supervisor init-supervisor-init)
-pkgver=0.1.4
+pkgbase=init-sv
+pkgname=(init-sv init-sv-init)
+pkgver=0.1.5
 pkgrel=1
 pkgdesc="A small init, service supervisor and control tool (init, supervisor, svctrl)"
 arch=('x86_64')
@@ -37,39 +37,44 @@ check() {
     cargo test --release --locked -q
 }
 
-package_init-supervisor() {
+package_init-sv() {
     depends=('glibc')
+    # The project's name until 0.1.4.
+    conflicts=('init-supervisor')
+    replaces=('init-supervisor')
     optdepends=('cryptsetup-scripts: unlocking disks from /etc/crypttab'
                 'lvm2: LVM volumes'
                 'dbus: dbus-ready, readiness for D-Bus daemons')
     cd "$_src"
-    install -Dm755 target/release/init "$pkgdir/usr/lib/init-supervisor/init"
-    install -Dm755 contrib/dbus-ready "$pkgdir/usr/lib/init-supervisor/dbus-ready"
+    install -Dm755 target/release/init "$pkgdir/usr/lib/init-sv/init"
+    install -Dm755 contrib/dbus-ready "$pkgdir/usr/lib/init-sv/dbus-ready"
     install -Dm755 target/release/supervisor "$pkgdir/usr/bin/supervisor"
     install -Dm755 target/release/svctrl "$pkgdir/usr/bin/svctrl"
     install -dm755 "$pkgdir/etc/supervisor/enabled" "$pkgdir/etc/supervisor/user"
-    install -Dm644 examples/system/*.toml -t "$pkgdir/usr/share/init-supervisor/examples/system/"
-    install -Dm644 examples/user/*.toml -t "$pkgdir/usr/share/init-supervisor/examples/user/"
+    install -Dm644 examples/system/*.toml -t "$pkgdir/usr/share/init-sv/examples/system/"
+    install -Dm644 examples/user/*.toml -t "$pkgdir/usr/share/init-sv/examples/user/"
     install -Dm644 contrib/svctrl.bash "$pkgdir/usr/share/bash-completion/completions/svctrl"
     install -Dm644 contrib/svctrl.zsh "$pkgdir/usr/share/zsh/site-functions/_svctrl"
     install -Dm644 contrib/svctrl.fish "$pkgdir/usr/share/fish/vendor_completions.d/svctrl.fish"
     install -Dm644 man/svctrl.1 -t "$pkgdir/usr/share/man/man1/"
-    install -Dm644 man/supervisor.8 man/init-supervisor.8 -t "$pkgdir/usr/share/man/man8/"
+    install -Dm644 man/supervisor.8 man/init-sv.8 -t "$pkgdir/usr/share/man/man8/"
     install -Dm644 man/supervisor-service.5 man/supervisor-system.5 -t "$pkgdir/usr/share/man/man5/"
-    install -Dm644 README.md docs/guide.md -t "$pkgdir/usr/share/doc/init-supervisor/"
-    install -Dm644 LICENSE "$pkgdir/usr/share/licenses/init-supervisor/LICENSE"
+    install -Dm644 README.md docs/guide.md -t "$pkgdir/usr/share/doc/init-sv/"
+    install -Dm644 LICENSE "$pkgdir/usr/share/licenses/init-sv/LICENSE"
 }
 
-package_init-supervisor-init() {
-    pkgdesc="Use init-supervisor as the system's init (power commands, /usr/bin/init)"
-    depends=("init-supervisor=$pkgver")
+package_init-sv-init() {
+    pkgdesc="Use init-sv as the system's init (power commands, /usr/bin/init)"
+    depends=("init-sv=$pkgver")
     provides=('svc-manager' 'init-rc' 'init-udev' 'init-dbus' 'init-logind' 'init-elogind')
-    conflicts=('dinit' 'dinit-base' 'dinit-rc' 'dbus-dinit' 'elogind-dinit' 'systemd-sysvcompat')
+    conflicts=('dinit' 'dinit-base' 'dinit-rc' 'dbus-dinit' 'elogind-dinit' 'systemd-sysvcompat'
+               'init-supervisor-init')
+    replaces=('init-supervisor-init')
     cd "$_src"
     install -dm755 "$pkgdir/usr/bin"
     for name in reboot poweroff halt shutdown; do
         ln -s svctrl "$pkgdir/usr/bin/$name"
     done
-    install -Dm644 contrib/init-supervisor-symlink.hook \
-        "$pkgdir/usr/share/libalpm/hooks/90-init-supervisor-symlink.hook"
+    install -Dm644 contrib/init-sv-symlink.hook \
+        "$pkgdir/usr/share/libalpm/hooks/90-init-sv-symlink.hook"
 }

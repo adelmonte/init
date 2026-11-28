@@ -1,5 +1,5 @@
 .\" SPDX-License-Identifier: GPL-3.0-or-later
-.TH SUPERVISOR-SERVICE 5 2026-11 init-supervisor "File Formats"
+.TH SUPERVISOR-SERVICE 5 2026-11 init-sv "File Formats"
 .SH NAME
 supervisor\-service \- service files for supervisor
 .SH SYNOPSIS
@@ -103,7 +103,7 @@ When it writes anything to file descriptor
 (3 to 15). Closing it without writing is a failure.
 For D-Bus daemons that support nothing else (elogind, iwd, bluetoothd),
 run them through
-.B /usr/lib/init\-supervisor/dbus\-ready
+.B /usr/lib/init\-sv/dbus\-ready
 .I "bus-name program"
 with
 .BR "ready = \(dqfd:4\(dq" :

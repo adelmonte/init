@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Run a D-Bus daemon and report it ready once its name is on the bus.
 #
-#   run = "/usr/lib/init-supervisor/dbus-ready org.bluez /usr/lib/bluetooth/bluetoothd"
+#   run = "/usr/lib/init-sv/dbus-ready org.bluez /usr/lib/bluetooth/bluetoothd"
 #   ready = "fd:4"
 #
 # The daemon keeps this process (exec), so the supervisor watches it directly.

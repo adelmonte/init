@@ -1,12 +1,12 @@
 .\" SPDX-License-Identifier: GPL-3.0-or-later
-.TH SUPERVISOR-SYSTEM 5 2026-11 init-supervisor "File Formats"
+.TH SUPERVISOR-SYSTEM 5 2026-11 init-sv "File Formats"
 .SH NAME
 system.toml \- system-wide settings for init and supervisor
 .SH SYNOPSIS
 .I /etc/supervisor/system.toml
 .SH DESCRIPTION
 Read by
-.BR init\-supervisor (8)
+.BR init\-sv (8)
 and the system
 .BR supervisor (8)
 when they start. Every setting is optional. If the file has a mistake, it
@@ -45,5 +45,5 @@ pinged. If init or the kernel hangs, the machine reboots by itself. During
 shutdown the timer is set to 10 minutes. For servers and boards nobody can
 walk up to.
 .SH SEE ALSO
-.BR init\-supervisor (8),
+.BR init\-sv (8),
 .BR supervisor (8)

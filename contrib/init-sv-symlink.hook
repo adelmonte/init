@@ -5,9 +5,9 @@ Operation = Install
 Operation = Upgrade
 Type = Package
 Target = base
-Target = init-supervisor-init
+Target = init-sv-init
 
 [Action]
-Description = Pointing /usr/bin/init at init-supervisor
+Description = Pointing /usr/bin/init at init-sv
 When = PostTransaction
-Exec = /bin/ln -sfn ../lib/init-supervisor/init /usr/bin/init
+Exec = /bin/ln -sfn ../lib/init-sv/init /usr/bin/init
