@@ -12,8 +12,8 @@ license=('GPL-3.0-or-later')
 makedepends=('cargo')
 options=('!lto')
 source=("$pkgbase-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
-# Run updpkgsums before publishing; the tarball can't be hashed before it's tagged.
-sha256sums=('SKIP')
+# After bumping pkgver and tagging, run updpkgsums.
+sha256sums=('93d714fe3c1ba5ffd6d7ea044fdf88f1441665351661512fded4f5d2fdae2a4a')
 
 prepare() {
     cd "init-$pkgver"
