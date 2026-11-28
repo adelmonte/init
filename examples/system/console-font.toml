@@ -9,11 +9,13 @@ for a in $(cat /proc/cmdline); do
     vconsole.font_unimap=*) FONT_UNIMAP=${a#*=} ;;
   esac
 done
+# No font set: the kernel's own font and UTF-8 mode are fine as they are.
+[ -n "$FONT" ] || exit 0
 i=1
 while [ $i -le ${TTYS:-6} ]; do
   t=/dev/tty$i
   [ -e $t ] || { i=$((i+1)); continue; }
-  [ -n "$FONT" ] && setfont ${FONT_MAP:+-m $FONT_MAP} ${FONT_UNIMAP:+-u $FONT_UNIMAP} "$FONT" -C $t
+  setfont ${FONT_MAP:+-m $FONT_MAP} ${FONT_UNIMAP:+-u $FONT_UNIMAP} "$FONT" -C $t
   printf '\033%%G' > $t
   i=$((i+1))
 done
