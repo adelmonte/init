@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.6
+
+- `svctrl status` and `svctrl list` show the right "starts at login/boot"
+  right after `svctrl enable` or `disable`. The supervisor read the enabled
+  directory only at startup and on `svctrl reload`, so they showed the old
+  state until then.
+
 ## 0.1.5
 
 Renamed to init-sv (github.com/adelmonte/init-sv). Nothing else changed.
