@@ -246,6 +246,8 @@ impl Supervisor {
         if self.shutting_down && matches!(req, Request::Start { .. } | Request::Restart { .. } | Request::Reload) {
             return self.reply(id, Response::Error { message: "shutting down".into() }, true);
         }
+        // `svctrl enable/disable` only touch the enabled directory.
+        self.enabled = self.paths.enabled().into_iter().collect();
 
         match req {
             Request::List => {
