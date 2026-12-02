@@ -17,6 +17,12 @@ bus=--${DBUS_READY_BUS:-system}
 
 (
     (
+        # bus-daemon's tool waits for the name without polling.
+        if command -v bus >/dev/null 2>&1; then
+            if [ "$bus" = --system ]; then bus --system wait "$name" 60; else bus wait "$name" 60; fi || exit 1
+            echo ready >&"$fd"
+            exit 0
+        fi
         i=0
         while [ $i -lt 1200 ]; do
             if dbus-send "$bus" --print-reply --dest=org.freedesktop.DBus /org/freedesktop/DBus \
