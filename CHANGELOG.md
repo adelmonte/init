@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.8
+
+- The system supervisor keeps a record of boot and shutdown: `/var/log/boot.log`
+  (what started, failed and was retried; the boot before stays as
+  `boot.previous.log`) and `/var/log/shutdown.log` for the last shutdown or
+  restart. They list every service, whatever the console showed.
+
 ## 0.1.7
 
 - `dbus-ready` waits with `bus wait` when bus-daemon's `bus` tool is installed.
