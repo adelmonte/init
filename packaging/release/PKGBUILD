@@ -13,7 +13,7 @@ makedepends=('cargo')
 options=('!lto')
 source=("$pkgbase-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
 # After bumping pkgver and tagging, run updpkgsums.
-sha256sums=('e2970adffdcdc9c29dc5567e386185cb66fae6f1b508ed2ee2c94dd9309af1f0')
+sha256sums=('b1d54bbdebfff9ce39d2b0bac6c1e8605aca8b4425413a503a5c47149126b7cb')
 
 prepare() {
     cd "init-sv-$pkgver"
