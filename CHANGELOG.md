@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.7
+
+- `dbus-ready` waits with `bus wait` when bus-daemon's `bus` tool is installed.
+  Without it, it uses `dbus-send` as before.
+
 ## 0.1.6
 
 - `svctrl status` and `svctrl list` show the right "starts at login/boot"
