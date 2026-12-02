@@ -11,6 +11,7 @@ mod control;
 mod engine;
 mod ev;
 mod leftovers;
+mod record;
 mod service;
 mod spawn;
 mod syslog;
@@ -163,6 +164,9 @@ fn run(mode: Mode, under_init: bool) -> Result<(), String> {
     sv.base_env = base_env(mode);
     sv.listener = listener;
     sv.child_nofile = nofile;
+    if mode == Mode::System && under_init {
+        sv.record = Some(record::Record::new(std::path::Path::new("/var/log")));
+    }
     if mode == Mode::System {
         let (cfg, problem) = common::system_config::load();
         sv.messages = cfg.messages;
@@ -225,6 +229,7 @@ fn run(mode: Mode, under_init: bool) -> Result<(), String> {
         sv.ensure_socket();
         sv.reconcile();
         sv.check_pending();
+        sv.boot_progress();
         sv.out.held = sv.console_in_use(None);
         sv.out.flush();
         if sv.finished() {
@@ -245,6 +250,9 @@ fn run(mode: Mode, under_init: bool) -> Result<(), String> {
     }
     if let Some(f) = &sv.pids_file {
         let _ = std::fs::remove_file(f);
+    }
+    if let Some(record) = &mut sv.record {
+        record.shutdown_over();
     }
     if console {
         sv.out.held = false;

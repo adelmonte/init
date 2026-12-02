@@ -52,6 +52,7 @@ Of these, the only one besides systemd that does all three:
 - **Three programs.** `init` stays tiny so it can't fail. `svctrl` is a separate client, so the supervisor has no command line to get wrong and you can look without root.
 - **TOML, not scripts.** Files can be checked before they're used.
 - **Syslog, no journal.** Your usual log tools keep working.
+- **Boot and shutdown on record.** `/var/log/boot.log` and `shutdown.log` list what started, failed and stopped, whatever the console showed.
 
 ## Installing
 

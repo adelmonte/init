@@ -99,6 +99,15 @@ Logs of services with
 .BR "log = \(dqfile\(dq" ;
 .I ~/.local/state/supervisor/
 for users.
+.TP
+.I /var/log/boot.log
+What started, failed and was retried while the machine came up, written
+by the system supervisor under init once the services have settled. The
+boot before is kept as
+.IR boot.previous.log .
+.TP
+.I /var/log/shutdown.log
+The same for the last shutdown or restart; it stays until the next one.
 .SH SEE ALSO
 .BR svctrl (1),
 .BR supervisor\-service (5),

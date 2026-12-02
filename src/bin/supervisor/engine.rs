@@ -58,6 +58,8 @@ pub struct Supervisor {
     pub own_uid: u32,
     /// Console status lines, written without blocking.
     pub out: crate::console::Console,
+    /// Boot and shutdown, kept as files (the system supervisor only).
+    pub record: Option<crate::record::Record>,
     pub listener: Option<std::os::unix::net::UnixListener>,
     pub socket_retry_at: Option<Instant>,
     /// Kept open to free up when out of file descriptors (see accept).
@@ -98,6 +100,7 @@ impl Supervisor {
             syslog: Syslog::new(mode),
             own_uid: common::sys::euid(),
             out: crate::console::Console::new(),
+            record: None,
             listener: None,
             socket_retry_at: None,
             spare_fd: std::fs::File::open("/dev/null").ok(),
@@ -390,6 +393,10 @@ impl Supervisor {
         }
         self.shutting_down = true;
         self.shutdown_note_at = Some(Instant::now() + SHUTDOWN_NOTE_EVERY);
+        if let Some(record) = &mut self.record {
+            record.shutdown_begins();
+            record.line("supervisor: stopping all services");
+        }
         if self.chatty() {
             self.say("stopping all services");
         }
@@ -1565,6 +1572,7 @@ impl Supervisor {
                 Log::File => self.append_log_file(i, line),
                 Log::Console => {
                     let name = self.services[i].name.clone();
+                    self.note(&format!("{name}: {line}"));
                     let text = format!("{}: {line}", self.paint.paint(Color::Dim, &name));
                     self.out.line(&text);
                 }
@@ -1620,7 +1628,25 @@ impl Supervisor {
         self.console && self.messages != Messages::None
     }
 
+    /// For the boot and shutdown records, whatever the console shows.
+    fn note(&mut self, text: &str) {
+        if let Some(record) = &mut self.record {
+            record.line(text);
+        }
+    }
+
+    /// Writes the boot record once nothing is on its way up any more.
+    pub fn boot_progress(&mut self) {
+        if self.record.is_some() {
+            let settled = !self.services.iter().any(|s| matches!(s.state, State::Waiting | State::Starting));
+            if let Some(record) = &mut self.record {
+                record.boot_progress(settled);
+            }
+        }
+    }
+
     fn announce_up(&mut self, i: usize) {
+        self.note(&format!("[  ok  ] {}", self.services[i].name));
         if self.chatty() {
             let tag = self.paint.paint(Color::Green, "  ok  ");
             let line = format!("[{tag}] {}", self.services[i].name);
@@ -1629,6 +1655,8 @@ impl Supervisor {
     }
 
     fn announce_fail(&mut self, i: usize) {
+        let s = &self.services[i];
+        self.note(&format!("[ fail ] {}: {}", s.name, s.reason.as_deref().unwrap_or("failed")));
         if self.report_problems() {
             let s = &self.services[i];
             let tag = self.paint.paint(Color::Red, " fail ");
@@ -1638,6 +1666,13 @@ impl Supervisor {
     }
 
     fn announce_restart(&mut self, i: usize, delay: Duration) {
+        let s = &self.services[i];
+        self.note(&format!(
+            "[retry ] {}: {}, restarting in {}",
+            s.name,
+            s.reason.as_deref().unwrap_or("ended"),
+            common::format::duration(delay.as_secs_f64())
+        ));
         if self.report_problems() {
             let s = &self.services[i];
             let tag = self.paint.paint(Color::Yellow, "retry ");
@@ -1652,6 +1687,7 @@ impl Supervisor {
     }
 
     fn announce_stopped(&mut self, i: usize) {
+        self.note(&format!("[ stop ] {}", self.services[i].name));
         if self.chatty() {
             let tag = self.paint.paint(Color::Dim, " stop ");
             let line = format!("[{tag}] {}", self.services[i].name);
